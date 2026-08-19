@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="it" data-tema="chiaro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Estratto — leggi ed esporta le fatture elettroniche XML</title>
+<meta name="description" content="Trascina un file XML o P7M della fattura elettronica: lo leggi in chiaro, ne controlli i conti e lo esporti in CSV. Tutto nel browser, il file non lascia il tuo computer.">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1216" media="(prefers-color-scheme: dark)">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Estratto — leggi ed esporta le fatture elettroniche XML">
+<meta property="og:description" content="Il file non lascia il tuo computer: apri il pannello di rete e controlla.">
+<meta property="og:locale" content="it_IT">
+
+<!-- Nessun percorso esce da questa cartella e nessun carattere viene
+     scaricato: il progetto e' autonomo e si pubblica dove capita. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23f4f6f8'/%3E%3Cg stroke='%231a6b4a' stroke-width='2.4' fill='none' stroke-linecap='round'%3E%3Cpath d='M9 9h14M9 15h14M9 21h8'/%3E%3C/g%3E%3C/svg%3E">
+
+<script>
+  (function () {
+    var d = document.documentElement;
+    try {
+      var t = localStorage.getItem('estratto-tema');
+      if (t !== 'chiaro' && t !== 'scuro') {
+        t = matchMedia('(prefers-color-scheme: dark)').matches ? 'scuro' : 'chiaro';
+      }
+      d.setAttribute('data-tema', t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="largo testata">
+  <div class="testata__riga">
+    <a class="firma" href="https://17labs.it" rel="noopener">Un progetto di 17Labs</a>
+    <button class="interruttore" id="tema" type="button" aria-label="Cambia tema chiaro o scuro">
+      <svg class="icona-sole" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      <svg class="icona-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
+    </button>
+  </div>
+
+  <h1 class="titolo">Estratto<b>.</b></h1>
+  <p class="targhetta" style="margin-top:12px">Fattura elettronica · XML e P7M · FatturaPA 1.2</p>
+  <p class="sommario">
+    La fattura elettronica arriva come un file XML che nessuno riesce a leggere. Qui lo
+    trascini e lo vedi in chiaro: chi, cosa, quanto, con quale IVA e quando si paga. In
+    più ti dico se i conti tornano — perché un file può essere validissimo per lo Sdi e
+    avere l'imposta sbagliata.
+  </p>
+</header>
+
+<main class="largo">
+
+  <div class="deposito" id="deposito">
+    <svg class="deposito__icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+      <path d="M14 3v5h5M9 13h6M9 17h4"/>
+    </svg>
+    <h2>Trascina qui i file della fattura</h2>
+    <p>Oppure scegli dal disco. Accetta <span class="n">.xml</span> e
+       <span class="n">.p7m</span>, anche più file insieme.</p>
+    <button class="bottone" type="button" id="scegli">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Scegli i file
+    </button>
+    <label class="nascosto" for="file">File della fattura elettronica</label>
+    <input class="nascosto" type="file" id="file" accept=".xml,.p7m,text/xml,application/xml" multiple>
+  </div>
+
+  <div class="esempi" id="esempi">
+    <span class="targhetta">Non hai una fattura sottomano?</span>
+  </div>
+
+  <div id="azioni" hidden class="barra-azioni">
+    <span class="conteggio targhetta" id="conteggio"></span>
+    <button class="bottone bottone--vuoto" type="button" id="csv-doc">Esporta riepilogo CSV</button>
+    <button class="bottone bottone--vuoto" type="button" id="csv-righe">Esporta righe CSV</button>
+    <button class="bottone bottone--vuoto" type="button" id="pulisci">Svuota</button>
+  </div>
+
+  <div id="esiti"></div>
+
+  <noscript>
+    <p class="guasto"><b>Serve JavaScript.</b> Questa pagina legge i file dentro il
+      browser: senza JavaScript non c'è niente che possa leggerli, perché non c'è
+      nessun server a cui mandarli.</p>
+  </noscript>
+
+  <section class="pieghe">
+    <p class="targhetta">Come funziona</p>
+    <div class="cifre-chiave">
+      <div><b>0</b><span>byte inviati: il file non lascia il tuo computer</span></div>
+      <div><b>9</b><span>casi di prova con l'esito atteso scritto a mano</span></div>
+      <div><b>4</b><span>controlli aritmetici su ogni documento</span></div>
+      <div><b>0</b><span>dipendenze esterne, compreso il lettore XML</span></div>
+    </div>
+
+    <p class="chiosa">
+      <strong>Il file resta qui.</strong> Non è una promessa, è una cosa che puoi
+      verificare adesso: apri il pannello di rete del browser, trascina una fattura e
+      guarda quante richieste partono. Nessuna. Non c'è un server a cui mandarla, e per
+      un documento che contiene i dati dei tuoi clienti è la differenza che conta.
+    </p>
+    <p class="chiosa">
+      <strong>I controlli guardano i conti, non la forma.</strong> Lo schema dello Sdi
+      verifica che i campi ci siano; non verifica che il 22% di 100 faccia 22. Qui si
+      controlla che imposta e aliquota siano coerenti, che le righe sommino al
+      riepilogo, che il totale torni e che le rate corrispondano a quanto va davvero
+      versato — tenendo conto di ritenuta e scissione dei pagamenti, che abbassano
+      legittimamente l'importo pagato.
+    </p>
+    <p class="chiosa">
+      <strong>Il lettore XML è scritto qui dentro.</strong> Non per gusto: serve che lo
+      stesso identico codice giri nel browser e sotto Node durante le prove, e
+      <span class="n">DOMParser</span> in Node non esiste. Nove casi coprono aliquote
+      miste, note di credito, cassa previdenziale con ritenuta e bollo, non imponibili
+      con codice natura, lotti con più fatture, scissione dei pagamenti, e due file
+      rotti di proposito che i controlli devono intercettare.
+    </p>
+    <p class="chiosa">
+      <strong>Cosa non fa:</strong> non verifica la firma digitale dei file
+      <span class="n">.p7m</span>. Ne estrae il contenuto per leggerlo, ma non attesta
+      chi l'ha emesso né che non sia stato alterato. Per quello serve un validatore di
+      firma, che è un altro mestiere.
+    </p>
+  </section>
+</main>
+
+<footer class="piede">
+  <div class="largo">
+    Formato secondo le specifiche tecniche FatturaPA 1.2 dell'Agenzia delle Entrate.
+    Questa pagina è una dimostrazione tecnica, non uno strumento fiscale certificato:
+    per gli adempimenti fanno fede il tuo gestionale e il tuo commercialista.
+    <br>
+    Codice e realizzazione: <a href="https://17labs.it" rel="noopener">17Labs — Carmine La Luna</a>.
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+
+<!-- Rete di sicurezza: da file:// i moduli JavaScript sono bloccati e
+     la pagina resterebbe muta. Questo script e' classico apposta,
+     cosi' gira proprio quando i moduli non girano. -->
+<script>
+(function () {
+  function controlla() {
+    if (window.__estrattoPronto) return;
+    if (location.protocol === 'http:' || location.protocol === 'https:') return;
+    var a = document.createElement('div');
+    a.setAttribute('style', 'position:fixed;inset:0;z-index:999;overflow:auto;background:#f4f6f8;'
+      + 'color:#10151b;padding:10vh 6vw;font:16px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif');
+    a.innerHTML = '<div style="max-width:60ch;margin:0 auto">'
+      + '<p style="font:500 11px/1 ui-monospace,monospace;letter-spacing:.14em;'
+      + 'text-transform:uppercase;color:#1a6b4a;margin:0 0 16px">Estratto</p>'
+      + '<h1 style="font-size:28px;line-height:1.2;margin:0 0 16px">Serve un server, non un doppio click</h1>'
+      + '<p style="color:#47535f;margin:0 0 18px">Aprendo il file direttamente il protocollo è '
+      + '<code>' + location.protocol + '</code>, e il browser blocca i moduli JavaScript. '
+      + 'È una regola di sicurezza, non un guasto.</p>'
+      + '<p style="color:#47535f;margin:0"><strong>Doppio click su '
+      + '<code style="color:#1a6b4a">anteprima.cmd</code></strong>, nella stessa cartella.</p>'
+      + '</div>';
+    document.body.appendChild(a);
+  }
+  if (document.readyState === 'complete') setTimeout(controlla, 800);
+  else window.addEventListener('load', function () { setTimeout(controlla, 800); });
+})();
+</script>
+</body>
+</html>

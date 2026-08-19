@@ -1,0 +1,30 @@
+# ============================================================
+#  Verifica a ogni push.
+#
+#  Esegue i nove casi di prova contro le attese scritte a mano.
+#  Nessuna dipendenza da installare: il lettore XML e' scritto
+#  nel progetto proprio per questo.
+#
+#  Il senso: la pagina dichiara pubblicamente che i controlli
+#  intercettano i file con i conti sbagliati. Se una modifica
+#  rompesse quella capacita', bisogna saperlo prima di
+#  pubblicare, non dopo.
+# ============================================================
+name: verifica
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: I nove casi passano
+        run: node verifica.mjs

@@ -1,0 +1,8 @@
+# Cartella di pubblicazione per host diversi da GitHub Pages:
+# qui Pages serve direttamente la radice.
+dist/
+
+# Robaccia di sistema
+Thumbs.db
+desktop.ini
+.DS_Store

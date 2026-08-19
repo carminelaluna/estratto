@@ -1,0 +1,135 @@
+{
+  "nota": [
+    "Cosa deve uscire da ogni caso, scritto a mano leggendo l'XML.",
+    "",
+    "Sono valori calcolati da me con la calcolatrice, non copiati da",
+    "quello che il lettore produce: altrimenti misurerei se il lettore",
+    "e' coerente con se stesso, che e' garantito e non serve a niente.",
+    "",
+    "'allarmi' e' il numero di controlli aritmetici che devono",
+    "scattare. Zero per i documenti sani, almeno uno per i due rotti",
+    "di proposito. Un verificatore che non segnala i file rotti e'",
+    "peggio che inutile: da' fiducia sbagliata."
+  ],
+
+  "01-semplice.xml": {
+    "descrizione": "Una riga, una aliquota, i conti tornano",
+    "fornitore": "Utensileria Bianchi S.r.l.",
+    "fornitorePiva": "IT01234567890",
+    "cliente": "Officine Rossi S.p.A.",
+    "documenti": 1,
+    "doc": [{
+      "tipo": "TD01", "tipoTesto": "Fattura",
+      "numero": "2026/114", "data": "2026-03-12", "totale": 183.00,
+      "righe": 1, "riepiloghi": 1,
+      "imponibileTotale": 150.00, "impostaTotale": 33.00,
+      "modalitaPagamento": "Bonifico",
+      "allarmi": 0
+    }]
+  },
+
+  "02-aliquote-miste.xml": {
+    "descrizione": "Tre aliquote, tre riepiloghi, due DDT collegati",
+    "fornitore": "Alimentari Verdi & Co. S.n.c.",
+    "cliente": "Ristorante Da Gino S.r.l.",
+    "documenti": 1,
+    "doc": [{
+      "tipo": "TD24", "tipoTesto": "Fattura differita",
+      "numero": "412", "data": "2026-03-31", "totale": 394.00,
+      "righe": 3, "riepiloghi": 3, "ddt": 2,
+      "imponibileTotale": 350.00, "impostaTotale": 44.00,
+      "aliquote": [22, 10, 4],
+      "allarmi": 0
+    }]
+  },
+
+  "03-professionista.xml": {
+    "descrizione": "Parcella con cassa 4%, ritenuta 20% e bollo: tre differenze tutte legittime",
+    "fornitore": "Laura Bianchi",
+    "cliente": "Officine Rossi S.p.A.",
+    "documenti": 1,
+    "doc": [{
+      "tipo": "TD06", "tipoTesto": "Parcella",
+      "numero": "7/2026", "data": "2026-02-28", "totale": 1270.80,
+      "righe": 1, "riepiloghi": 1,
+      "imponibileTotale": 1040.00, "impostaTotale": 228.80,
+      "ritenuta": 200.00, "cassa": 40.00, "bollo": 2.00,
+      "daPagare": 1070.80,
+      "allarmi": 0
+    }]
+  },
+
+  "04-nota-credito.xml": {
+    "descrizione": "Nota di credito: importi positivi nel file, e' il tipo a dire che vanno sottratti",
+    "fornitore": "Utensileria Bianchi S.r.l.",
+    "documenti": 1,
+    "doc": [{
+      "tipo": "TD04", "tipoTesto": "Nota di credito",
+      "numero": "NC-9", "data": "2026-04-02", "totale": 97.60,
+      "righe": 1, "riepiloghi": 1,
+      "imponibileTotale": 80.00, "impostaTotale": 17.60,
+      "allarmi": 0
+    }]
+  },
+
+  "05-non-imponibile.xml": {
+    "descrizione": "Aliquota zero legittima con natura N3.5, dichiarazione d'intento",
+    "fornitore": "Utensileria Bianchi S.r.l.",
+    "cliente": "Export Adriatico S.r.l.",
+    "documenti": 1,
+    "doc": [{
+      "tipo": "TD01", "numero": "2026/210", "totale": 500.00,
+      "righe": 1, "riepiloghi": 1,
+      "imponibileTotale": 500.00, "impostaTotale": 0.00,
+      "natura": "N3.5",
+      "allarmi": 0
+    }]
+  },
+
+  "06-lotto-due-fatture.xml": {
+    "descrizione": "Un file, due fatture: chi legge solo la prima ne perde meta'",
+    "fornitore": "Utensileria Bianchi S.r.l.",
+    "documenti": 2,
+    "doc": [
+      { "tipo": "TD01", "numero": "2026/301", "totale": 122.00,
+        "righe": 1, "imponibileTotale": 100.00, "impostaTotale": 22.00, "allarmi": 0 },
+      { "tipo": "TD01", "numero": "2026/302", "totale": 305.00,
+        "righe": 1, "imponibileTotale": 250.00, "impostaTotale": 55.00, "allarmi": 0 }
+    ]
+  },
+
+  "07-split-payment.xml": {
+    "descrizione": "Scissione dei pagamenti verso un ente: le rate non sommano al totale, ed e' giusto",
+    "fornitore": "Utensileria Bianchi S.r.l.",
+    "cliente": "Comune di Bergamo",
+    "clienteSenzaPiva": true,
+    "documenti": 1,
+    "doc": [{
+      "tipo": "TD01", "numero": "2026/355", "totale": 1220.00,
+      "righe": 1, "riepiloghi": 1,
+      "imponibileTotale": 1000.00, "impostaTotale": 220.00,
+      "esigibilita": "S",
+      "allarmi": 0
+    }]
+  },
+
+  "08-imposta-errata.xml": {
+    "descrizione": "ROTTO: 22% di 100 fa 22, nel file c'e' 20",
+    "documenti": 1,
+    "doc": [{
+      "tipo": "TD01", "numero": "2026/400", "totale": 120.00,
+      "righe": 1, "riepiloghi": 1,
+      "allarmiMinimo": 1
+    }]
+  },
+
+  "09-zero-senza-natura.xml": {
+    "descrizione": "ROTTO: aliquota zero senza Natura, scarto 00400 dello Sdi",
+    "fornitore": "Studio Grafico Aurora",
+    "documenti": 1,
+    "doc": [{
+      "tipo": "TD01", "numero": "18", "totale": 800.00,
+      "allarmiMinimo": 1
+    }]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "estratto",
+  "version": "1.0.0",
+  "description": "Leggi ed esporta le fatture elettroniche italiane (XML e P7M) dentro il browser: il file non lascia il tuo computer.",
+  "homepage": "https://estratto.17labs.it/",
+  "repository": { "type": "git", "url": "https://github.com/carminelaluna/estratto.git" },
+  "author": "Carmine La Luna (17Labs)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node verifica.mjs",
+    "dettagli": "node verifica.mjs --dettagli",
+    "pubblica": "node pubblica.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
