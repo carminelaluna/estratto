@@ -23,7 +23,7 @@ tradotti: `TD04` diventa *Nota di credito*, `MP05` diventa *Bonifico*, `N3.5` di
 E poi la parte che un visualizzatore non fa: **controlla i conti**. Lo schema dello
 Sdi verifica che i campi ci siano, non che il 22 % di 100 faccia 22.
 
-| Peso sul filo | **26 KB compressi**, esempi inclusi |
+| Peso sul filo | **29 KB compressi**, tutti e nove gli esempi inclusi |
 |---|---|
 | Richieste di rete per leggere un file | **zero** |
 | Dipendenze | **nessuna**, lettore XML compreso |
